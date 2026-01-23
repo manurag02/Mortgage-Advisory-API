@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * DTO for mortgage rate response containing rate and payment information
@@ -15,10 +16,10 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MortgageRateResponse {
-    
-    private String lenderName;
+
+    private Integer maturityPeriod;
     private BigDecimal interestRate;
-    private BigDecimal annualPercentageRate;
-    private BigDecimal monthlyPayment;
-    private Integer loanTermYears;
+    private LocalDateTime lastUpdate;
+
+    //    private BigDecimal monthlyPayment;
 }
