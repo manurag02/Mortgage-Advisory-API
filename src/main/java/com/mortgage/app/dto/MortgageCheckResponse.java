@@ -20,3 +20,4 @@ public class MortgageCheckResponse {
     private boolean isFeasible;
     private BigDecimal monthlyCosts;
 }
+

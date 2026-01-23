@@ -4,7 +4,6 @@ import com.mortgage.app.entity.MortgageApplication;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Repository
@@ -23,13 +22,4 @@ public interface MortgageApplicationRepository extends JpaRepository<MortgageApp
      * @return true if exists, false otherwise
      */
     boolean existsByApplicationId(String applicationId);
-
-    /**
-     * Count applications by email within a date range
-     * @param email Applicant email
-     * @param start Start date
-     * @param end End date
-     * @return Number of applications
-     */
-    long countByEmailAndCreatedAtBetween(String email, LocalDateTime start, LocalDateTime end);
 }

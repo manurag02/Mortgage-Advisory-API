@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mortgage.app.dto.MortgageCheckRequest;
 import com.mortgage.app.dto.MortgageCheckResponse;
 import com.mortgage.app.exception.ApplicationNotFoundException;
-import com.mortgage.app.exception.TooManyApplicationsException;
 import com.mortgage.app.service.MortgageCheckService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +15,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,7 +60,7 @@ class MortgageCheckControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.applicationId").value("MTG2401011234"))
-                .andExpect(jsonPath("$.isFeasible").value(true))
+                .andExpect(jsonPath("$.feasible").value(true))
                 .andExpect(jsonPath("$.monthlyCosts").value(1200.50));
     }
 
@@ -80,25 +78,6 @@ class MortgageCheckControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    void shouldReturnTooManyRequestsWhenRateLimitExceeded() throws Exception {
-        // Given
-        MortgageCheckRequest request = MortgageCheckRequest.builder()
-                .email("test@example.com")
-                .income(new BigDecimal("75000"))
-                .loanAmount(new BigDecimal("200000"))
-                .homeValue(new BigDecimal("250000"))
-                .build();
-
-        when(mortgageCheckService.assessEligibility(any(MortgageCheckRequest.class)))
-                .thenThrow(new TooManyApplicationsException("Daily application limit exceeded"));
-
-        // When & Then
-        mockMvc.perform(post("/api/mortgage-check")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isTooManyRequests());
-    }
 
     @Test
     void shouldReturnApplicationStatusWhenValidId() throws Exception {
@@ -117,7 +96,7 @@ class MortgageCheckControllerTest {
         mockMvc.perform(get("/api/applications/{applicationId}", applicationId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.applicationId").value(applicationId))
-                .andExpect(jsonPath("$.isFeasible").value(true));
+                .andExpect(jsonPath("$.feasible").value(true));
     }
 
     @Test

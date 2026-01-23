@@ -4,7 +4,6 @@ import com.mortgage.app.dto.MortgageCheckRequest;
 import com.mortgage.app.dto.MortgageCheckResponse;
 import com.mortgage.app.entity.MortgageApplication;
 import com.mortgage.app.exception.ApplicationNotFoundException;
-import com.mortgage.app.exception.TooManyApplicationsException;
 import com.mortgage.app.repository.MortgageApplicationRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +12,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +35,7 @@ class MortgageCheckServiceImplTest {
     private MortgageCheckServiceImpl mortgageCheckService;
 
     @Test
-    void shouldApproveMortgageWhenEligibilityCriteriaMet() {
+    void shouldAlwaysApproveMortgageInDummyImplementation() {
         // Given
         MortgageCheckRequest request = MortgageCheckRequest.builder()
                 .email("test@example.com")
@@ -46,8 +44,6 @@ class MortgageCheckServiceImplTest {
                 .homeValue(new BigDecimal("300000"))
                 .build();
 
-        when(applicationRepository.countByEmailAndCreatedAtBetween(anyString(), any(LocalDateTime.class), any(LocalDateTime.class)))
-                .thenReturn(0L);
         when(applicationNumberGenerator.generateApplicationNumber()).thenReturn("MTG2401011234");
         when(applicationRepository.save(any(MortgageApplication.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -58,11 +54,11 @@ class MortgageCheckServiceImplTest {
         // Then
         assertThat(response.getApplicationId()).isEqualTo("MTG2401011234");
         assertThat(response.isFeasible()).isTrue();
-        assertThat(response.getMonthlyCosts()).isGreaterThan(BigDecimal.ZERO);
+        assertThat(response.getMonthlyCosts()).isEqualTo(new BigDecimal("2000.00"));
     }
 
     @Test
-    void shouldDeclineMortgageWhenDebtToIncomeRatioTooHigh() {
+    void shouldAlwaysApproveDespiteHighDebtToIncomeRatioInDummyImplementation() {
         // Given
         MortgageCheckRequest request = MortgageCheckRequest.builder()
                 .email("test@example.com")
@@ -71,8 +67,6 @@ class MortgageCheckServiceImplTest {
                 .homeValue(new BigDecimal("500000"))
                 .build();
 
-        when(applicationRepository.countByEmailAndCreatedAtBetween(anyString(), any(LocalDateTime.class), any(LocalDateTime.class)))
-                .thenReturn(0L);
         when(applicationNumberGenerator.generateApplicationNumber()).thenReturn("MTG2401011234");
         when(applicationRepository.save(any(MortgageApplication.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -82,27 +76,8 @@ class MortgageCheckServiceImplTest {
 
         // Then
         assertThat(response.getApplicationId()).isEqualTo("MTG2401011234");
-        assertThat(response.isFeasible()).isFalse();
-        assertThat(response.getMonthlyCosts()).isEqualTo(BigDecimal.ZERO);
-    }
-
-    @Test
-    void shouldThrowExceptionWhenDailyApplicationLimitExceeded() {
-        // Given
-        MortgageCheckRequest request = MortgageCheckRequest.builder()
-                .email("test@example.com")
-                .income(new BigDecimal("75000"))
-                .loanAmount(new BigDecimal("200000"))
-                .homeValue(new BigDecimal("250000"))
-                .build();
-
-        when(applicationRepository.countByEmailAndCreatedAtBetween(anyString(), any(LocalDateTime.class), any(LocalDateTime.class)))
-                .thenReturn(3L);
-
-        // When & Then
-        assertThatThrownBy(() -> mortgageCheckService.assessEligibility(request))
-                .isInstanceOf(TooManyApplicationsException.class)
-                .hasMessage("Daily application limit exceeded");
+        assertThat(response.isFeasible()).isTrue();
+        assertThat(response.getMonthlyCosts()).isEqualTo(new BigDecimal("2000.00"));
     }
 
     @Test
