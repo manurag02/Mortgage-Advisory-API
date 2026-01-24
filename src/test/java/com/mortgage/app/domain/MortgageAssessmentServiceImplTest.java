@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 import static com.mortgage.app.domain.MortgageApplicationTestData.generateApplications;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.lenient;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,9 +44,7 @@ public class MortgageAssessmentServiceImplTest {
 
         // Case 3: Infeasible (amount > home value)
         var app3 = generateApplications().get(2); // income=120000, loan=400000, home=300000
-        System.out.println("app3: income=" + app3.getIncome() + ", loan=" + app3.getLoanAmount() + ", home=" + app3.getHomeValue());
         var result3 = mortgageAssessmentServiceImpl.assessMortgage(app3);
-        System.out.println("result3.isFeasible() = " + result3.isFeasible());
         assertFalse(result3.isFeasible());
 
         // Case 4: Feasible (amount == 4*income, amount == home value)

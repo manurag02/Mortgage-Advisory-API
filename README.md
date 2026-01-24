@@ -7,6 +7,7 @@ A Spring Boot application for mortgage interest rates and mortgage eligibility a
 This application provides mortgage advisory services through REST API endpoints:
 - **POST /api/mortgage-check** - Assess mortgage eligibility and calculate monthly costs
 - **GET /api/applications/{applicationId}** - Retrieve application status
+- **GET /api/mortgage-rates** - Retrieve all available mortgage rates
 
 ## Project Structure
 
@@ -131,6 +132,25 @@ Retrieve application status:
 }
 ```
 
+#### GET /api/mortgage-rates
+Retrieve all available mortgage rates, ordered by latest update:
+```json
+// Response
+[
+  {
+    "maturityPeriod": 10,
+    "interestRate": 3.5,
+    "lastUpdate": "2026-01-23T10:30:00"
+  },
+  {
+    "maturityPeriod": 15,
+    "interestRate": 4.0,
+    "lastUpdate": "2026-01-23T09:45:00"
+  }
+  // ... more rates ...
+]
+```
+
 ## Business Logic
 
 ### Mortgage Eligibility Assessment
@@ -158,36 +178,80 @@ Retrieve application status:
 - **Lombok** (Boilerplate code reduction)
 - **Maven** (Build tool)
 
-## Getting Started
+## Setup Instructions
 
-### Prerequisites
+### 1. Prerequisites
 - Java 17
-- PostgreSQL
 - Maven
+- Docker (for running PostgreSQL locally)
 
-### Running the Application
-```bash
-# Clone the repository
-git clone <repository-url>
-cd mortgage-advisory
+### 2. Start PostgreSQL with Docker
+Create a `docker-compose.yml` file in the project root with the following content:
 
-# Start PostgreSQL database
-# Update application.yml with your database credentials
-
-# Run the application
-mvn spring-boot:run
+```yaml
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16
+    container_name: mortgage_postgres
+    environment:
+      POSTGRES_DB: mortgagedb
+      POSTGRES_USER: mortgage_user
+      POSTGRES_PASSWORD: mortgage_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
 ```
 
-### Running Tests
-```bash
-# Run all tests
+Start the database:
+```sh
+docker-compose up -d
+```
+
+### 3. Configure Spring Boot for PostgreSQL
+Ensure your `application.yml` contains the following profile for PostgreSQL:
+
+```yaml
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mortgagedb
+    username: mortgage_user
+    password: mortgage_pass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+```
+
+Activate the profile by setting the environment variable:
+```sh
+export SPRING_PROFILES_ACTIVE=postgres
+```
+
+### 4. Run the Application
+```sh
+mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+### 5. Run Tests
+```sh
 mvn test
-
-# Run with coverage report
-mvn clean test jacoco:report
 ```
 
-### API Documentation
+### 6. API Documentation
 Once running, visit: http://localhost:8080/swagger-ui.html
 
 ## Implementation Notes

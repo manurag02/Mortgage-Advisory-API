@@ -1,8 +1,8 @@
 package com.mortgage.app.service;
 
-import com.mortgage.app.config.MortgageRatesInitializer;
 import com.mortgage.app.dto.MortgageRateResponse;
 import com.mortgage.app.entity.MortgageRate;
+import com.mortgage.app.repository.MortgageRateRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 class MortgageRatesServiceImplTest {
 
     @Mock
-    private MortgageRatesInitializer mortgageRatesInitializer;
+    private MortgageRateRepository mortgageRateRepository;
 
     @InjectMocks
     private MortgageRatesServiceImpl mortgageRatesService;
@@ -30,26 +30,28 @@ class MortgageRatesServiceImplTest {
     }
 
     @Test
-    void shouldReturnLatestRatesForEachMaturityPeriod() {
+    void shouldReturnAllRatesOrderedByLastUpdateDesc() {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime yesterday = now.minusDays(1);
+        LocalDateTime twoDaysAgo = now.minusDays(2);
         List<MortgageRate> rates = List.of(
-                MortgageRate.builder().maturityPeriod(10).interestRate(new BigDecimal("3.5")).lastUpdate(yesterday).build(),
                 MortgageRate.builder().maturityPeriod(10).interestRate(new BigDecimal("3.6")).lastUpdate(now).build(),
-                MortgageRate.builder().maturityPeriod(15).interestRate(new BigDecimal("4.0")).lastUpdate(now).build()
+                MortgageRate.builder().maturityPeriod(10).interestRate(new BigDecimal("3.5")).lastUpdate(yesterday).build(),
+                MortgageRate.builder().maturityPeriod(15).interestRate(new BigDecimal("4.0")).lastUpdate(twoDaysAgo).build()
         );
-        when(mortgageRatesInitializer.getAllRates()).thenReturn(rates);
+        when(mortgageRateRepository.findAllByOrderByLastUpdateDesc()).thenReturn(rates);
 
         List<MortgageRateResponse> result = mortgageRatesService.getMortgageRates();
 
-        assertThat(result).hasSize(2);
-        assertThat(result).anyMatch(r -> r.getMaturityPeriod() == 10 && r.getInterestRate().compareTo(new BigDecimal("3.6")) == 0);
-        assertThat(result).anyMatch(r -> r.getMaturityPeriod() == 15 && r.getInterestRate().compareTo(new BigDecimal("4.0")) == 0);
+        assertThat(result).hasSize(3);
+        assertThat(result.get(0).getInterestRate()).isEqualTo(new BigDecimal("3.6")); // now
+        assertThat(result.get(1).getInterestRate()).isEqualTo(new BigDecimal("3.5")); // yesterday
+        assertThat(result.get(2).getInterestRate()).isEqualTo(new BigDecimal("4.0")); // twoDaysAgo
     }
 
     @Test
     void shouldReturnEmptyListWhenNoRates() {
-        when(mortgageRatesInitializer.getAllRates()).thenReturn(List.of());
+        when(mortgageRateRepository.findAllByOrderByLastUpdateDesc()).thenReturn(List.of());
         List<MortgageRateResponse> result = mortgageRatesService.getMortgageRates();
         assertThat(result).isEmpty();
     }
@@ -60,11 +62,10 @@ class MortgageRatesServiceImplTest {
         List<MortgageRate> rates = List.of(
                 MortgageRate.builder().maturityPeriod(20).interestRate(new BigDecimal("4.5")).lastUpdate(now).build()
         );
-        when(mortgageRatesInitializer.getAllRates()).thenReturn(rates);
+        when(mortgageRateRepository.findAllByOrderByLastUpdateDesc()).thenReturn(rates);
         List<MortgageRateResponse> result = mortgageRatesService.getMortgageRates();
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getMaturityPeriod()).isEqualTo(20);
         assertThat(result.get(0).getInterestRate()).isEqualTo(new BigDecimal("4.5"));
     }
 }
-

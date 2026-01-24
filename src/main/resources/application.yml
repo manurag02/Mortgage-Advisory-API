@@ -4,23 +4,17 @@ server:
   servlet:
     context-path: /
 
-# Spring Configuration
 spring:
   application:
     name: mortgage-advisory
 
-  # Database Configuration
-#  datasource:
-#    url: jdbc:postgresql://localhost:5432/mortgagedb
-#    username: ${DB_USERNAME:mortgage_user}
-#    password: ${DB_PASSWORD:mortgage_pass}
-#    driver-class-name: org.postgresql.Driver
-  spring:
-    datasource:
-      url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-      username: sa
-      password:
-      driver-class-name: org.h2.Driver
+  # Default Datasource Configuration (H2)
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
   # JPA Configuration
   jpa:
     hibernate:
@@ -30,18 +24,19 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
         format_sql: true
-  
+
   # Flyway Configuration
-#  flyway:
-#    baseline-on-migrate: true
-#    locations: classpath:db/migration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration,classpath:db/migration-prod
+    baseline-on-migrate: true
 
   # Cache Configuration
   cache:
     type: caffeine
     caffeine:
       spec: maximumSize=1000,expireAfterAccess=30m
-  
+
   # Security Configuration
   security:
     user:
@@ -78,11 +73,24 @@ logging:
   file:
     name: logs/mortgage-advisory.log
 
-# Custom Application Properties
-mortgage:
-  rates:
-    cache-duration: PT30M
-    default-lenders: ["Bank A", "Bank B", "Credit Union C"]
-  application:
-    max-per-day: 3
-    id-prefix: "MTG"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mortgagedb
+    username: mortgage_user
+    password: mortgage_pass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration

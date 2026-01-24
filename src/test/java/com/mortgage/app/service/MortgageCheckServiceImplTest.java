@@ -4,6 +4,7 @@ import com.mortgage.app.dto.MortgageCheckRequest;
 import com.mortgage.app.dto.MortgageCheckResponse;
 import com.mortgage.app.repository.MortgageApplicationRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -40,7 +41,7 @@ class MortgageCheckServiceImplTest {
         // No-op, handled by MockitoExtension
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void shouldReturnFeasibleWhenLoanWithinLimits() {
         MortgageCheckRequest request = baseRequest();
         MortgageCheckResponse response = mortgageCheckService.assessEligibility(request);
@@ -48,7 +49,7 @@ class MortgageCheckServiceImplTest {
         assertThat(response.getMonthlyCosts()).isNotNull();
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void shouldReturnNotFeasibleWhenLoanExceedsFourTimesIncome() {
         MortgageCheckRequest request = baseRequest().toBuilder()
                 .loanAmount(new BigDecimal("400001")) // 80000 * 4 = 320000, so this exceeds
@@ -57,7 +58,7 @@ class MortgageCheckServiceImplTest {
         assertThat(response.isFeasible()).isFalse();
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void shouldReturnNotFeasibleWhenLoanExceedsHomeValue() {
         MortgageCheckRequest request = baseRequest().toBuilder()
                 .loanAmount(new BigDecimal("400000"))
@@ -67,7 +68,7 @@ class MortgageCheckServiceImplTest {
         assertThat(response.isFeasible()).isFalse();
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void shouldReturnFeasibleWhenLoanEqualsFourTimesIncomeAndHomeValue() {
         MortgageCheckRequest request = baseRequest().toBuilder()
                 .loanAmount(new BigDecimal("320000")) // 80000 * 4
@@ -77,7 +78,7 @@ class MortgageCheckServiceImplTest {
         assertThat(response.isFeasible()).isTrue();
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void shouldReturnNotFeasibleForZeroOrNegativeValues() {
         MortgageCheckRequest zeroIncome = baseRequest().toBuilder().income(BigDecimal.ZERO).build();
         MortgageCheckRequest negativeLoan = baseRequest().toBuilder().loanAmount(new BigDecimal("-1000")).build();

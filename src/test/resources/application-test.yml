@@ -20,9 +20,10 @@ spring:
         dialect: org.hibernate.dialect.H2Dialect
         format_sql: true
 
-  # Disable Flyway for tests (using create-drop instead)
+  # Enable Flyway for tests (using migration scripts)
   flyway:
-    enabled: false
+    enabled: true
+    locations: classpath:db/migration
 
   # Cache Configuration for Tests
   cache:

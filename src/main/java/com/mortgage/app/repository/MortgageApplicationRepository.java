@@ -16,10 +16,4 @@ public interface MortgageApplicationRepository extends JpaRepository<MortgageApp
      */
     Optional<MortgageApplication> findByApplicationId(String applicationId);
 
-    /**
-     * Check if application ID already exists
-     * @param applicationId Application identifier to check
-     * @return true if exists, false otherwise
-     */
-    boolean existsByApplicationId(String applicationId);
 }
