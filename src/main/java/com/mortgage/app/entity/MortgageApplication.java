@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "mortgage_applications")
 @Data
-@Builder
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public class MortgageApplication {
@@ -21,7 +21,7 @@ public class MortgageApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @Column(name = "application_id", nullable = false, unique = true, length = 20)
+    @Column(name = "application_id", nullable = false, unique = true, length = 36)
     private String applicationId;
     
     @Column(name = "email", nullable = false, length = 255)
@@ -47,7 +47,10 @@ public class MortgageApplication {
     
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-    
+
+    @Column(name = "maturity_period", nullable = false)
+    private Integer maturityPeriod;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

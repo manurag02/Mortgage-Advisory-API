@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  * DTO for mortgage eligibility assessment request containing applicant and loan information
  */
 @Data
-@Builder
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public class MortgageCheckRequest {
@@ -35,5 +35,7 @@ public class MortgageCheckRequest {
     @NotNull(message = "Home value is required")
     @DecimalMin(value = "1000.00", message = "Home value must be at least $1,000")
     private BigDecimal homeValue;
-}
 
+    @NotNull(message = "Maturity period is required")
+    private Integer maturityPeriod;
+}

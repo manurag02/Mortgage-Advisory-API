@@ -37,8 +37,8 @@ class MortgageRatesControllerTest {
     @Test
     void shouldReturnLatestMortgageRates() throws Exception {
         List<MortgageRateResponse> responses = List.of(
-                new MortgageRateResponse(10, new BigDecimal("3.6")),
-                new MortgageRateResponse(15, new BigDecimal("4.0"))
+                new MortgageRateResponse(10, new BigDecimal("3.6"), java.time.LocalDateTime.now()),
+                new MortgageRateResponse(15, new BigDecimal("4.0"), java.time.LocalDateTime.now())
         );
         when(mortgageRatesService.getMortgageRates()).thenReturn(responses);
 
@@ -60,4 +60,3 @@ class MortgageRatesControllerTest {
                 .andExpect(content().json("[]"));
     }
 }
-

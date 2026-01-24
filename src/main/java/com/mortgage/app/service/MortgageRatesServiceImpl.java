@@ -6,6 +6,7 @@ import com.mortgage.app.entity.MortgageRate;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -37,5 +38,14 @@ public class MortgageRatesServiceImpl implements MortgageRatesService{
                         rate.getLastUpdate()
                 ))
                 .toList();
+    }
+
+    @Override
+    public BigDecimal getMortgageRateByPeriod(Integer maturityPeriod) {
+        return mortgageRatesInitializer.getAllRates().stream()
+                .filter(rate -> rate.getMaturityPeriod().equals(maturityPeriod))
+                .max((r1, r2) -> r1.getLastUpdate().compareTo(r2.getLastUpdate()))
+                .map(MortgageRate::getInterestRate)
+                .orElseThrow(() -> new IllegalArgumentException("No rate found for maturity period: " + maturityPeriod));
     }
 }
